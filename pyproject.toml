@@ -1,0 +1,25 @@
+[project]
+name = "cards-game"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Johan Hidding", email = "j.hidding@esciencecenter.nl" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "numpy>=2.3.4",
+]
+
+[project.scripts]
+cards-game = "cards_game:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.407",
+    "pytest>=9.0.0",
+]
