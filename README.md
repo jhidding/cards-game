@@ -341,7 +341,7 @@ def factorial(x):
 >
 > with the base cases,
 >
-> $$\binom{0}{k} = 1\quad\textrm{and}\binom{n}{n} = 1.$$
+> $$\binom{n}{0} = 1\quad\textrm{and}\binom{n}{n} = 1.$$
 >
 > Implement this recursion with a cached function. Tip: the binomial coefficent has a symmetry that can make your implementation even more efficient,
 >
