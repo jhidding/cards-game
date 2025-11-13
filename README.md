@@ -333,33 +333,35 @@ def factorial(x):
     return n * factorial(n - 1)
 ```
 
-!!! note "Exercise: compute the binomial coefficient"
-    The binomial coefficient can be defined by the recursion,
-
-    $$\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k},$$
-
-    with the base cases,
-
-    $$\binom{0}{k} = 1\quad\textrm{and}\binom{n}{n} = 1.$$
-  
-    Implement this recursion with a cached function. Tip: the binomial coefficent has a symmetry that can make your implementation even more efficient,
-
-    $$\binom{n}{k} = \binom{n}{n - k}.$$
-
-    ??? note "Solution"
-    
-        ```python
-        @cache
-        def binomial_coefficient(a: int, b: int) -> int:
-            if b > a:
-                return 0
-            if a == 0:
-                return 1
-            if b > (a // 2):
-                return binomial_coefficient(a, a - b)
-
-            return binomial_coefficient(a-1, b-1) + binomial_coefficient(a-1, b)
-        ```
+> [!TIP]
+> ### Exercise: compute the binomial coefficient
+> The binomial coefficient can be defined by the recursion,
+>
+> $$\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k},$$
+>
+> with the base cases,
+>
+> $$\binom{0}{k} = 1\quad\textrm{and}\binom{n}{n} = 1.$$
+>
+> Implement this recursion with a cached function. Tip: the binomial coefficent has a symmetry that can make your implementation even more efficient,
+>
+> $$\binom{n}{k} = \binom{n}{n - k}.$$
+>
+> <details markdown=1><summary>Solution</summary>
+>
+> ```python
+> @cache
+> def binomial_coefficient(a: int, b: int) -> int:
+>     if b > a:
+>         return 0
+>     if a == 0:
+>         return 1
+>     if b > (a // 2):
+>         return binomial_coefficient(a, a - b)
+>     return binomial_coefficient(a-1, b-1) + binomial_coefficient(a-1, b)
+> ```
+>
+> </details>
 
 ```python
 #| file: src/cards_game/exact.py
