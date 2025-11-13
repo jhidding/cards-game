@@ -320,6 +320,47 @@ As a little extra: what are the complete statistics of this game? We have 52 car
 
 Problems like these lend themselves really well to a technique called *dynamic programming*. That sounds fancy, but what it means is that we cache computations (also known as *memoization*) to speed things up. The `functools` library has a `cache` decorator.
 
+As a first example, we look at the factorial function. We put a print-statement in there to see when the function is being evaluated:
+
+```python
+from functools import cache
+
+@cache
+def factorial(x):
+    print(f"computing {x}!")
+    if n == 0:
+        return 1
+    return n * factorial(n - 1)
+```
+
+!!! note "Exercise: compute the binomial coefficient"
+    The binomial coefficient can be defined by the recursion,
+
+    $$\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k},$$
+
+    with the base cases,
+
+    $$\binom{0}{k} = 1\quad\textrm{and}\binom{n}{n} = 1.$$
+  
+    Implement this recursion with a cached function. Tip: the binomial coefficent has a symmetry that can make your implementation even more efficient,
+
+    $$\binom{n}{k} = \binom{n}{n - k}.$$
+
+    ??? note "Solution"
+    
+        ```python
+        @cache
+        def binomial_coefficient(a: int, b: int) -> int:
+            if b > a:
+                return 0
+            if a == 0:
+                return 1
+            if b > (a // 2):
+                return binomial_coefficient(a, a - b)
+
+            return binomial_coefficient(a-1, b-1) + binomial_coefficient(a-1, b)
+        ```
+
 ```python
 #| file: src/cards_game/exact.py
 from __future__ import annotations
@@ -332,46 +373,36 @@ import numpy as np
 import numpy.typing as npt
 
 
-@cache
-def binomial_coefficient(a: int, b: int) -> int:
-    if b > a:
-        return 0
-    if a == 0:
-        return 1
-    if b == a:
-        return 1
-    return binomial_coefficient(a-1, b-1) + binomial_coefficient(a-1, b)
+type UIntArray = npt.NDArray[np.uint64]
+type FloatArray = npt.NDArray[np.float64]
 
 
-@cache
-def factorial(n: int) -> int:
-    if n == 0:
-        return 1
-    return n * factorial(n - 1)
+MAX_HAND: UIntArray = np.array([4] * 9 + [16], dtype=np.uint64)
+HIST_SIZE: int = 13
+HIST_OFFSET: int = 5
 
 
-def product(iter: Iterable[int]) -> int:
-    n = 1
-    for item in iter:
-        n *= item
-    return n
+def histogram_zero() -> FloatArray:
+    return np.zeros(HIST_SIZE, dtype=np.float64)
 
 
-MAX_HAND: npt.NDArray[np.uint64] = np.array([4] * 9 + [16], dtype=np.uint64)
+def histogram_singleton(n: int) -> FloatArray:
+    h = histogram_zero()
+    h[n - HIST_OFFSET] = 1
+    return h
 
 
 @dataclass
 class Hand:
     n_cards: int = 0
     score: int = 0
-    counts: npt.NDArray[np.uint64] = field(default_factory=lambda: np.array([0]*10, dtype=np.uint64))
+    counts: IntArray = field(default_factory=lambda: np.zeros(10, dtype=np.uint64))
 
     def __hash__(self) -> int:
-        return hash(tuple(self.counts))
-        # h = 0
-        # for (i, n) in enumerate(self.counts):
-        #     h += n << (2 * i)
-        # return h
+        h = 0
+        for (i, n) in enumerate(self.counts):
+            h |= int(n) << (3 * i)
+        return h
 
     def __eq__(self, other) -> bool:
         return (self.counts == other.counts).all()
@@ -387,36 +418,20 @@ class Hand:
                 yield (m - n, Hand(self.n_cards + 1, self.score + i + 1, c))
 
 
-@dataclass
-class Histogram:
-    data: npt.NDArray[np.float64] = field(default_factory=lambda: np.array([], dtype=np.float64))
+def compute_dist():
+    cache: dict[int, FloatArray] = dict()
 
-    @staticmethod
-    def singleton(n: int) -> Histogram:
-        data = np.zeros(n+1, dtype=np.float64)
-        data[-1] = 1
-        return Histogram(data)
+    def run(h: Hand) -> FloatArray:
+        x = hash(h)
+        if x not in cache:
+            if h.score >= 42:
+                cache[x] = histogram_singleton(h.n_cards)
+            else:
+                cache[x] = (1.0 / (52 - h.n_cards)) * sum((m * compute_dist(x, h2) \
+                    for (m, h2) in h.draw()), histogram_zero())
+        return cache[x]
 
-    def __add__(self, other: Histogram) -> Histogram:
-        max_size = max(len(self.data), len(other.data))
-        new_data = np.zeros(max_size, dtype=np.float64)
-        new_data[:len(self.data)] += self.data
-        new_data[:len(other.data)] += other.data
-        return Histogram(new_data)
-
-    def __rmul__(self, factor: float | int) -> Histogram:
-        return Histogram(self.data * factor)
-
-
-@cache
-def count_paths(x: int, h: Hand) -> Histogram:
-    if h.score >= x:
-        return Histogram.singleton(h.n_cards)
-    else:
-        return (1.0 / (52 - h.n_cards)) * sum((m * count_paths(x, h2) for (m, h2) in h.draw()), Histogram())
-
-
-
+    return run(Hand())
 ```
 
 Conclusion
