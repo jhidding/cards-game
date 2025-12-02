@@ -1,5 +1,6 @@
 ---
 entangled:
+    version: "2.4"
     style: basic
 ---
 
@@ -440,4 +441,3 @@ Conclusion
 ----------
 
 Python is a very flexible language, and it allows us to write some beautiful functional code. However, the language was not designed to be functional to this extend. Overuse of these techniques will negatively affect readability. The conclusion should be: there are times when to use and times when not to use this, and there is no golden rule that can tell you when that is. Go, and scroll up towards the crappy quasi-fortran discombobulation that we started with, and compare with the exquisite beauty we have crafted from it. Somehow, I'm still not sure which is better or worse.
-

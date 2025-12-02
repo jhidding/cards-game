@@ -1,7 +1,9 @@
+# ~/~ begin <<README.md#src/cards_game/exact.py>>[init]
 from __future__ import annotations
 
-from collections.abc import Generator
+from collections.abc import Generator, Iterable
 from dataclasses import dataclass, field
+from functools import cache
 from copy import copy
 import numpy as np
 import numpy.typing as npt
@@ -30,12 +32,12 @@ def histogram_singleton(n: int) -> FloatArray:
 class Hand:
     n_cards: int = 0
     score: int = 0
-    counts: UIntArray = field(default_factory=lambda: np.zeros(10, dtype=np.uint64))
+    counts: IntArray = field(default_factory=lambda: np.zeros(10, dtype=np.uint64))
 
-    def hash(self) -> int:
+    def __hash__(self) -> int:
         h = 0
         for (i, n) in enumerate(self.counts):
-            h += n << (3 * i)
+            h |= int(n) << (3 * i)
         return h
 
     def __eq__(self, other) -> bool:
@@ -56,14 +58,14 @@ def compute_dist():
     cache: dict[int, FloatArray] = dict()
 
     def run(h: Hand) -> FloatArray:
-        x = h.hash()
+        x = hash(h)
         if x not in cache:
             if h.score >= 42:
                 cache[x] = histogram_singleton(h.n_cards)
             else:
-                cache[x] = (1.0 / (52 - h.n_cards)) * sum((m * run(h2) \
+                cache[x] = (1.0 / (52 - h.n_cards)) * sum((m * compute_dist(x, h2) \
                     for (m, h2) in h.draw()), histogram_zero())
         return cache[x]
 
     return run(Hand())
-
+# ~/~ end

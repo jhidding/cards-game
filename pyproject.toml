@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "entangled-cli",
     "numpy>=2.3.4",
 ]
 
@@ -20,6 +21,10 @@ build-backend = "hatchling.build"
 
 [dependency-groups]
 dev = [
+    "entangled-cli",
     "pyright>=1.1.407",
     "pytest>=9.0.0",
 ]
+
+[tool.uv.sources]
+entangled-cli = { git = "https://github.com/entangled/entangled.py" }
